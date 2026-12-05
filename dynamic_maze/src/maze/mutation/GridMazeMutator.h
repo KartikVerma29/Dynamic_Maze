@@ -3,6 +3,7 @@
 #include "../solvability/ISolvabilityChecker.h"
 #include "../../events/EventManager.h"
 #include "../../events/events/WallTelegraphEvent.h"
+#include <chrono>
 #include <vector>
 #include "../Maze.h"
 #include <algorithm>
@@ -42,6 +43,18 @@ private:
    void publishChange(Wall* wall);
    bool canSafelyclose(Maze& maze, Wall* wall);
    bool createOpenBlock(Maze& maze, Wall* wall);
+
+   // Perf
+   struct SolveStats{long calls=0; double totalMircos=0;};
+   SolveStats solveStats;
+   bool timeIsSolvable(Maze& maze, const Position& p, const Position& e){
+      auto t0 = std::chrono::steady_clock::now();
+      bool r = checker.isSolvable(maze, p, e);
+      auto t1 = std::chrono::steady_clock::now();
+      solveStats.calls++;
+      solveStats.totalMircos+=std::chrono::duration<double,std::micro>(t1-t0).count();
+      return r;
+   }
 public:
    
    GridMazeMutator(ISolvabilityChecker& checker, EventManager& eventManager, int batchSize=3): checker(checker), eventManager(eventManager), batchSize(batchSize){}
@@ -49,5 +62,10 @@ public:
    void update(float deltaTime, Maze& maze, const Position& playerPos, const Position& exitPos) override;
    void clearPending() override{pendingQueue.clear();}
    virtual ~GridMazeMutator() = default;
-   
+   void printSolveStats() override{
+      if(solveStats.calls==0){std::printf("No isSolvable calls\n"); return;}
+      std::printf("isSolvable: calls=%ld avg=%.2fus total=%.2fms\n", solveStats.calls, solveStats.totalMircos/solveStats.calls, solveStats.totalMircos/1000.0);
+   }
+   void resetSolveStats(){ solveStats={};}
+
 };

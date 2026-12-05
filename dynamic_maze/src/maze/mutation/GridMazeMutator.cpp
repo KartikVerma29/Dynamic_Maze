@@ -68,7 +68,7 @@ void GridMazeMutator::publishChange(Wall* wall){
 bool GridMazeMutator::tryMutateWall(Maze& maze, Wall* wall, const Position& playerPos, const Position& exitPos){
    wall->getIsOpen()? wall->close():wall->open();
    if(wall->getIsOpen()) return true;
-   if(checker.isSolvable(maze, playerPos, exitPos)){
+   if(timeIsSolvable(maze, playerPos, exitPos)){
       return true;
    }
    rollbackWall(wall);
@@ -77,11 +77,14 @@ bool GridMazeMutator::tryMutateWall(Maze& maze, Wall* wall, const Position& play
 
 void GridMazeMutator::rollbackWall(Wall* wall){
    wall->getIsOpen()?wall->close():wall->open();
+   
 }
 
 void GridMazeMutator::mutate(Maze& maze,const Position& playerPos,const Position& exitPos){
    PROFILE_SCOPE;
    if(!pendingQueue.empty()) return;
+
+   long callsBefore = solveStats.calls;
    
    auto selected = selectWalls(maze,playerPos, exitPos);
    if(selected.empty()) return;
@@ -96,7 +99,7 @@ void GridMazeMutator::mutate(Maze& maze,const Position& playerPos,const Position
       auto currentBatch = applyWindow(selected, i, maze);
       if(currentBatch.empty()) continue;
 
-      if(checker.isSolvable(maze,playerPos, exitPos)){
+      if(timeIsSolvable(maze,playerPos, exitPos)){
          for(auto& pair:currentBatch) plannedChanges.push_back(pair);
       }else{
          for(auto& pair:currentBatch) rollbackWall(pair.first);
@@ -109,6 +112,9 @@ void GridMazeMutator::mutate(Maze& maze,const Position& playerPos,const Position
       queueWall(pair.first, pair.second);
       rollbackWall(pair.first);
    }
+
+   long callsThisMutate = solveStats.calls - callsBefore;
+   if(callsThisMutate>0) std::printf("mutate(): %ld isSolvable calls\n", callsThisMutate);
 }
 
 void GridMazeMutator::update(float deltaTime, Maze &maze, const Position &playerPos, const Position &exitPos){
@@ -135,7 +141,7 @@ void GridMazeMutator::update(float deltaTime, Maze &maze, const Position &player
          publishChange(pm->wall);
       }else{
          pm->wall->close();
-         if(checker.isSolvable(maze, playerPos, exitPos)){
+         if(timeIsSolvable(maze, playerPos, exitPos)){
             publishChange(pm->wall);
          }else{
             std::printf("Commit cancelled by BFS re-check!\n");

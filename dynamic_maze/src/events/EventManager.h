@@ -6,6 +6,7 @@
 #include <vector>
 #include <algorithm>
 #include <ostream>
+#include "../core/Profiling.h"
 
 struct Stats{long subcribes=0, unsubcribes=0, publishes=0, listenerCalls=0;};
 
@@ -31,6 +32,7 @@ public:
   template<typename T>
 
    void publish(const T& event){
+      PROFILE_SCOPE;
       auto it=listeners.find(typeid(T));
       stats[typeid(T)].publishes++;
       if(it!=listeners.end()){

@@ -4,7 +4,7 @@
 RaylibRenderer::RaylibRenderer(int width, int height, const char* title, int fps):
    width(width), height(height){
       InitWindow(width,height,title);
-      SetTargetFPS(fps);
+      if(fps>0) SetTargetFPS(fps);
     
 }
 
@@ -14,12 +14,12 @@ RaylibRenderer::~RaylibRenderer() {
     CloseWindow();
 }
 
-void RaylibRenderer::beginFrame(){ BeginDrawing(); }
-void RaylibRenderer::endFrame(){ EndDrawing(); }
+void RaylibRenderer::beginFrame(){PROFILE_SCOPE; BeginDrawing(); }
+void RaylibRenderer::endFrame(){PROFILE_SCOPE; EndDrawing(); }
 void RaylibRenderer::clearScreen(){ ClearBackground(BLACK); }
 
 void RaylibRenderer::beginWorld(){
-
+    PROFILE_SCOPE;
     float rawScale = (1.0f*std::min(height,width))/(1.0f*std::max(mazeCols,mazeRows));
     cellSize = std::max(1,(int)std::floor(rawScale));
 
@@ -37,6 +37,7 @@ void RaylibRenderer::beginWorld(){
 }
 
 void RaylibRenderer::endWorld(){
+    PROFILE_SCOPE;
     EndTextureMode();
 
     float offsetX = (width-(gameTexture.texture.width))/2.0f;
@@ -50,6 +51,7 @@ void RaylibRenderer::endWorld(){
 }
 
 void RaylibRenderer::drawCell(Cell& cell){
+    PROFILE_SCOPE;
    int px = cell.getCol()*cellSize;
    int py = cell.getRow()*cellSize;
    int th = WALL_THICKNESS;
@@ -67,6 +69,7 @@ void RaylibRenderer::drawCell(Cell& cell){
 }
 
 void RaylibRenderer::drawMaze(Maze& maze){
+    PROFILE_SCOPE;
    mazeCols = maze.getCols();
    mazeRows = maze.getRows();
 
@@ -88,6 +91,7 @@ void RaylibRenderer::drawMaze(Maze& maze){
 }
 
 void RaylibRenderer::drawPlayer(Player& player){
+    PROFILE_SCOPE;
    float playerSize = cellSize/2.0f - WALL_THICKNESS*2.0f;
    
    FloatPos playerPos = player.getRenderPosition();
@@ -192,6 +196,7 @@ void RaylibRenderer::update(float deltaTime){
 }
 
 void RaylibRenderer::drawTelegraphs() {
+    PROFILE_SCOPE;
     for (const auto& t : activeTelegraphs) {
         float progress = 1.0f - (t.timeLeft / t.totalDelay);
         progress = std::clamp(progress, 0.0f, 1.0f);
@@ -228,6 +233,7 @@ void RaylibRenderer::drawTelegraphs() {
 }
 
 void RaylibRenderer::drawExit(const Position& exitPos){
+    PROFILE_SCOPE;
     float px=exitPos.getY()*cellSize;
     float py=exitPos.getX()*cellSize;
     

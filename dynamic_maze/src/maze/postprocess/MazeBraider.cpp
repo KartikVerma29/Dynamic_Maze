@@ -70,8 +70,6 @@ void MazeBraider::process(Maze &maze){
          if(curr && isDeadEnd(curr)) deadEnds.push_back(curr);
       }
    }
-   std::cerr<<"Factor: "<<braidFactor;
-   std::cerr<<"\nDeadEnds before: "<<deadEnds.size();
    std::shuffle(deadEnds.begin(), deadEnds.end(), rng);
 
    std::bernoulli_distribution coin(braidFactor);

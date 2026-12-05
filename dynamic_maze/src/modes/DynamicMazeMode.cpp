@@ -1,6 +1,7 @@
 #include "DynamicMazeMode.h"
 #include "../events/events/PlayerMovedEvent.h"
 #include <raylib.h>
+#include "../core/Profiling.h"
 // state = 1
 
 void DynamicMazeMode::init(){
@@ -28,6 +29,7 @@ void DynamicMazeMode::init(){
     eventManager.subscribe<WallStateChangedEvent>(*player);
     eventManager.subscribe<PlayerMovedEvent>(*this);
     eventManager.printStats();
+    mutator.printSolveStats();
     mutator.clearPending();
 }
 
@@ -39,6 +41,7 @@ void DynamicMazeMode::cleanup(){
 
     eventManager.unsubscribe<PlayerMovedEvent>(*this);
     eventManager.printStats();
+    mutator.printSolveStats();
     mutator.clearPending();
 }
 
@@ -46,6 +49,7 @@ void DynamicMazeMode::update(float deltaTime){
     if(levelCompleted) {
         return;
     }
+    autoPilot.update(deltaTime, *maze, player->getPosition(), exitPos);
     player->updateVisual(deltaTime);
     elapsedTime+=deltaTime;
     mutator.update(deltaTime, *maze, player->getPosition(), exitPos);
@@ -63,6 +67,7 @@ void DynamicMazeMode::update(float deltaTime){
 }
 
 void DynamicMazeMode::render(IRenderer& renderer){
+    PROFILE_SCOPE;
     renderer.beginFrame();
     renderer.clearScreen();
 

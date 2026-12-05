@@ -2,6 +2,7 @@
 #include "IGameMode.h"
 #include "../maze/solvability/BFSSolvabilityChecker.h"
 #include "../events/IEventListener.h"
+#include "../player/AutoPilot.h"
 
 class DynamicMazeMode:public IGameMode, public IEventListener<PlayerMovedEvent>
 {
@@ -9,6 +10,7 @@ private:
    Position exitPos;
    BFSSolvabilityChecker checker;
    std::vector<Position> optimalPath;
+   AutoPilot autoPilot{eventManager, checker, 0.08f};
 public:
 
    DynamicMazeMode(UIManager& uiManager, IMazeMutator& mutator, IScoreCalculator& scorer, 

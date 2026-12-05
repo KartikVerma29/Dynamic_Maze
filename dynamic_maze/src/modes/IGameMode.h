@@ -56,7 +56,7 @@ protected:
       if(newSize%2 == 0){
          newSize+=1;
       }
-      return newSize;
+      return 55;
    }
 
 public:
