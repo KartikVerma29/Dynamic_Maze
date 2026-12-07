@@ -49,7 +49,7 @@ void DynamicMazeMode::update(float deltaTime){
     if(levelCompleted) {
         return;
     }
-    autoPilot.update(deltaTime, *maze, player->getPosition(), exitPos);
+    // autoPilot.update(deltaTime, *maze, player->getPosition(), exitPos);
     player->updateVisual(deltaTime);
     elapsedTime+=deltaTime;
     mutator.update(deltaTime, *maze, player->getPosition(), exitPos);

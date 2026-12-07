@@ -21,3 +21,6 @@
 #include "events/EventManager.h"
 #include "maze/postprocess/MazeBraider.h"
 #include "events/events/WallTelegraphEvent.h"
+#include "maze/generation/KruskalGenerator.h"
+#include "maze/generation/HuntAndKillGenerator.h"
+#include "maze/generation/CompositeMazeGenerator.h"

@@ -16,11 +16,13 @@ int main(){
    std::cout<<"4. Creating generator\n"<<std::flush;
    RecursiveBacktrackerGenerator generator;
    PrimsGenerator primGenerator;
+   KruskalGenerator kruskalGenerator;
+   HuntAndKillGenerator huntandkillGenerator;
 
    //Maze Post Processoring
    MazeBraider gaunletBraider(0.65f);
    MazeBraider darkBraider(0.5f);
-   MazeBraider dynamicBraider(0.25f);
+   MazeBraider dynamicBraider(0.24f);
 
    std::cout<<"5. Creating checker\n"<<std::flush;
    BFSSolvabilityChecker checker;
@@ -28,14 +30,17 @@ int main(){
    std::cout<<"6. Creating mutator\n"<<std::flush;
    GridMazeMutator mutator(checker, eventManager);
 
+   //DI CompositeMaze
+   CompositeMazeGenerator compositeMaze(huntandkillGenerator, primGenerator, checker);
+   CompositeMazeGenerator darkcomposite(primGenerator, generator, checker);
    std::cout<<"7. Creating scorers\n"<<std::flush;
    DynamicMazeScoreCalculator dynamicScorer;
    DarkMazeScoreCalculator darkScorer;
    GauntletScoreCalculator gauntletScorer;
 
    std::cout<<"8. Creating modes\n"<<std::flush;
-   DynamicMazeMode dynamicMode(uiManager, mutator, dynamicScorer, eventManager, generator, dynamicBraider);
-   DarkMazeMode darkMode(uiManager,mutator, darkScorer, eventManager, generator, darkBraider);
+   DynamicMazeMode dynamicMode(uiManager, mutator, dynamicScorer, eventManager, compositeMaze, dynamicBraider);
+   DarkMazeMode darkMode(uiManager,mutator, darkScorer, eventManager, darkcomposite, darkBraider);
 
 // GauntletMode
    Manhattan manhattan;
