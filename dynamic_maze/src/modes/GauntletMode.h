@@ -4,14 +4,14 @@
 #include "../player/Lives.h"
 #include "../collision/CollisionDetector.h"
 #include "../enemy/pathfinding/IPathfinder.h"
-#include "../enemy/pathfinding/heuristic/IHeuristic.h"
 #include "../events/events/EnemyDefeatedEvent.h"
 #include "../scoring/GauntletScoreCalculator.h"
 #include "../events/IEventListener.h"
 #include "../events/events/PlayerHitEvent.h"
-#include "../enemy/Blocker.h"
-#include "../enemy/Chaser.h"
-#include "../enemy/Patrol.h"
+#include "../enemy/spawning/EnemyFactory.h"
+#include "../enemy/spawning/EnemySpawner.h"
+#include <cstdio>
+#include <memory>
 
 class GauntletMode:public IGameMode, public IEventListener<PlayerHitEvent>
 {
@@ -24,13 +24,12 @@ private:
    Lives lives{3,3};
    float survivalTime=0;
    GauntletScoreCalculator& gauntletScorer;   
-
+   
    std::unique_ptr<CollisionDetector> collisionDetector;
-   IPathfinder& astarPathfinder;
-
    float invincibilityTime = 0.0f;
-
    void spawnEnemy(int slotIndex);
+   EnemyFactory enemyFactory;
+   EnemySpawner spawner;
    // void rebuildCollisionDetector();
 
 public:
@@ -39,7 +38,7 @@ public:
          GauntletScoreCalculator& scorer, EventManager& eventManager, 
          IMazeGenerator& generator, IPathfinder& finder, IMazePostProcessor& postProcessor,int startLevel=1):
       IGameMode(mutator, scorer, eventManager, generator, uiManager, postProcessor), 
-      gauntletScorer(scorer), astarPathfinder(finder) {}
+      gauntletScorer(scorer), enemyFactory(finder, eventManager), spawner(enemyFactory){}
 
    void init() override;
    void cleanup() override;

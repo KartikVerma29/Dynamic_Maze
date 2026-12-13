@@ -1,38 +1,8 @@
 #include "GauntletMode.h"
 
 void GauntletMode::spawnEnemy(int slotIndex){
-
-   int chasers=0, patrols=0, blockers=0;
-
-   for(auto& e:enemies){
-      if(!e) continue;
-      switch (e->getType()){
-         case EnemyType::CHASER:chasers++; break;
-         case EnemyType::BLOCKER:blockers++; break;
-         case EnemyType::PATROL:patrols++; break;
-      }
-   }
-   int r = rand()%maze->getRows();
-   int c = rand()%maze->getCols();
-
-   if(chasers<currentLevel)
-      enemies[slotIndex] = std::make_unique<Chaser>(astarPathfinder, Position(r,c), Direction(DirectionType::UP),*player); 
-   else if(rand()%2==0){
-      if(patrols<maxEnemies-2){
-         std::vector<Position> route{Position(r,c)};
-         for(int i=0; i<3; i++)
-            route.push_back(Position(rand()%maze->getRows(), rand()%maze->getCols()));
-         enemies[slotIndex] = std::make_unique<Patrol>(route, astarPathfinder, Position(r,c), Direction(DirectionType::UP));
-      }
-   }else if(blockers<maxEnemies-2){
-      enemies[slotIndex]=std::make_unique<Blocker>(Position(r,c), Direction(DirectionType::DOWN));
-   }
-   if(enemies[slotIndex]){
-      eventManager.subscribe<WallStateChangedEvent>(*enemies[slotIndex]);
-   } 
+   enemies[slotIndex] = spawner.spawn(*maze, currentLevel, *player, enemies);
 }
-
-
 
 void GauntletMode::init(){
    int mazeSize = calcMazeSize(currentLevel);

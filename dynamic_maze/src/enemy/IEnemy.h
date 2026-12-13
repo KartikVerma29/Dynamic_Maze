@@ -6,7 +6,7 @@
 #include "../core/Position.h"
 #include "../core/VisualComponent.h"
 
-enum class EnemyType{CHASER, PATROL, BLOCKER};
+enum class EnemyType{CHASER, PATROL, BLOCKER, count};
 
 class IEnemy:public IEventListener<WallStateChangedEvent>{
 protected:

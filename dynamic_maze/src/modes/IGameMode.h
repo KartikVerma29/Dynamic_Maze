@@ -57,8 +57,8 @@ protected:
          newSize+=1;
       }
       // return 55;
-      return 25;
-      // return newSize;
+      // return 25;
+      return newSize;
    }
 
 public:

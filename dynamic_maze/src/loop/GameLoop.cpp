@@ -23,6 +23,7 @@ float GameLoop::calcDeltaTime(){ return GetFrameTime(); }
 void GameLoop::step(){
    PROFILE_SCOPE;
    float deltaTime = calcDeltaTime();
+   // if(deltaTime>0.0167f) deltaTime=0.0167f;
    processInput();
    update(deltaTime);
    render();
