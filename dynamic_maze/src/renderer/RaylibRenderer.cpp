@@ -1,5 +1,20 @@
 #include "RaylibRenderer.h"
+#include <raylib.h>
 
+#ifndef NDEBUG
+   bool showEnemyDebug=false;
+   std::map<TelemetryRole, Color> roleToColor={
+   {TelemetryRole::PATROL, GREEN}, 
+   {TelemetryRole::CHASE_LIVE,RED},
+   {TelemetryRole::CHASE_COMMITTED, ORANGE},
+   {TelemetryRole::RETURNING, GRAY},
+   {TelemetryRole::FUZZY, YELLOW},
+   {TelemetryRole::ANCHOR, BLUE},
+   {TelemetryRole::PATH, VIOLET},
+   {TelemetryRole::DETECTION, GOLD},
+   {TelemetryRole::LOS, PINK}
+   };
+#endif
 
 RaylibRenderer::RaylibRenderer(int width, int height, const char* title, int fps):
    width(width), height(height){
@@ -249,3 +264,41 @@ void RaylibRenderer::drawExit(const Position& exitPos){
     };
     DrawRectangleRounded(rect, 0.3f, 4, color);
 }
+
+#ifndef NDEBUG
+void RaylibRenderer::drawEnemyDebug(IEnemy &e){
+    if(!showEnemyDebug) return;
+    auto t = e.getTelemetry();
+    if(!t.circles.empty()){
+        for(auto it:t.circles){
+            float x=static_cast<float>(it.center.getY()*cellSize+ cellSize * 0.5f), y=static_cast<float>(it.center.getX()*cellSize+ cellSize * 0.5f);
+            Color colr=roleToColor[it.role];
+            Vector2 center = {x,y};
+            DrawCircleLinesEx(center, it.radius*cellSize, 2, colr);
+        }
+    }
+    if(!t.lines.empty()){
+        for(auto it:t.lines){
+            float x1=static_cast<float>(it.from.getY()*cellSize+ cellSize * 0.5f), y1=static_cast<float>(it.from.getX()*cellSize+ cellSize * 0.5f);
+            float x2=static_cast<float>(it.to.getY()*cellSize+ cellSize * 0.5f), y2=static_cast<float>(it.to.getX()*cellSize+ cellSize * 0.5f);
+            Color colr=roleToColor[it.role];
+            DrawLine(x1,y1,x2,y2,colr);
+        }
+    }
+    if(!t.points.empty()){
+        for(auto it:t.points){
+            float x=static_cast<float>(it.pos.getY()*cellSize+ cellSize * 0.5f), y=static_cast<float>(it.pos.getX()*cellSize+ cellSize * 0.5f);
+            Color colr=roleToColor[it.role];
+            DrawCircle(x, y, 2,colr);
+        }
+    }
+    if(t.tag && t.tag[0!='\0']){
+        FloatPos ep = e.getRenderPosition();
+        int tx = static_cast<int>(ep.y*cellSize+cellSize*0.25f);
+        int ty = static_cast<int>(ep.x*cellSize-12.0f);
+        DrawText(t.tag,tx,ty,12,roleToColor[t.stateRole]);
+    }
+}
+
+void RaylibRenderer::toggleEnemyDebug(){showEnemyDebug=!showEnemyDebug;}
+#endif

@@ -2,7 +2,6 @@
 #include "../pathfinding/IPathfinder.h"
 #include "../../events/EventManager.h"
 #include "../../events/events/WallStateChangedEvent.h"
-#include "../../player/Player.h"
 #include "../IEnemy.h"
 #include "../Chaser.h"
 #include "../Blocker.h"
@@ -24,5 +23,5 @@ private:
 
 public:
    EnemyFactory(IPathfinder& pathfinder, EventManager& eventManager) : pathfinder(pathfinder), eventManager(eventManager) {}
-   std::unique_ptr<IEnemy> create(SpawnRequest request,const Player& playerPos);
+   std::unique_ptr<IEnemy> create(SpawnRequest& request);
 };

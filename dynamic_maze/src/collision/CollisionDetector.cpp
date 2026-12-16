@@ -22,22 +22,11 @@ void CollisionDetector::checkCollisions(){
          if(e->isDefeatable(player.getDirection())){
             e->setDefeated();
             eventManager.publish<EnemyDefeatedEvent>({e.get(),e->getPosition()});
-         }else eventManager.publish<PlayerHitEvent>({player.getPosition(), e.get()});
+         }else{
+            eventManager.publish<PlayerHitEvent>({player.getPosition(), e.get()});
+            e->onCaughtPlayer();
+         } 
       }
    }
 
-}
-
-void CollisionDetector::checkEnemyMovement(IEnemy* e){
-   if(!e|| e->getIsDefeated()) return;
-
-   FloatPos pPos = player.getRenderPosition();
-   FloatPos ePos = e->getRenderPosition();
-
-   if(caluFloatDistance(pPos, ePos)<COLLISION_THREHOLD){
-      if(e->isDefeatable(player.getDirection())){
-         e->setDefeated();
-         eventManager.publish<EnemyDefeatedEvent>({e,e->getPosition()});
-      }else eventManager.publish<PlayerHitEvent>({player.getPosition(),e});
-   }
 }

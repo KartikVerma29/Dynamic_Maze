@@ -10,7 +10,7 @@ std::unique_ptr<IEnemy> EnemySpawner::spawn(const Maze &maze, int currentLvl,con
 
    SpawnRequest request = {*type, *pos, *dir};
    if(type == EnemyType::PATROL) request.route = pickPatrolRoute(*pos, maze);
-   return factory.create(request, player);
+   return factory.create(request);
 }
 
 std::optional<Position> EnemySpawner::pickSpawnPosition(const Maze &maze, Position playerPos, const std::vector<std::unique_ptr<IEnemy>> &activeEnemies){
@@ -62,7 +62,7 @@ std::optional<EnemyType> EnemySpawner::pickEnemyType(int currentLvl, const std::
    if (totalActive >= maxEnemies) return std::nullopt;
 
    if (counts[static_cast<size_t>(EnemyType::CHASER)] < currentLvl) {
-      return EnemyType::CHASER;
+     return EnemyType::CHASER;
    }
 
    bool canPatrol  = counts[static_cast<size_t>(EnemyType::PATROL)]  < maxEnemies - 2;
@@ -77,7 +77,7 @@ std::optional<EnemyType> EnemySpawner::pickEnemyType(int currentLvl, const std::
 }
 
 Direction EnemySpawner::pickInitDirection(const Maze &maze, const Position pos){
-   auto c = maze.getCell(pos.getX(), pos.getX());
+   auto c = maze.getCell(pos.getX(), pos.getY());
    for(auto dir:ALL_DIRECTIONS){
       if(c->hasOpenWall(dir)) return dir;
    }
@@ -89,7 +89,7 @@ std::vector<Position> EnemySpawner::pickPatrolRoute(const Position pos, const Ma
    route.reserve(3);
    route.push_back(pos);
 
-   int r0=pos.getY(), c0=pos.getY();
+   int r0=pos.getX(), c0=pos.getY();
    int rMin = std::max(0,r0-PATROL_RADIUS);
    int rMax = std::min(maze.getRows()-1, r0+PATROL_RADIUS);
    int cMin = std::max(0, c0-PATROL_RADIUS);
@@ -102,7 +102,7 @@ std::vector<Position> EnemySpawner::pickPatrolRoute(const Position pos, const Ma
    for(int wp=0; wp<2; wp++){
       for(int i=0; i<16; i++){
          int r=rDist(rng), c=cDist(rng);
-         int dr=r-r0, dc=c-0;
+         int dr=r-r0, dc=c-c0;
          if(dr*dr+dc*dc>radiusSq || !maze.getCell(r, c)) continue;
 
          Position cand(r,c);

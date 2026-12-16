@@ -25,4 +25,8 @@ public:
    virtual void clearTelegraphs()=0;
    virtual void drawExit(const Position& exitPos)=0;
    virtual ~IRenderer()=default;
+   #ifndef NDEBUG
+   virtual void drawEnemyDebug(IEnemy& ienemy)=0;
+   virtual void toggleEnemyDebug() = 0;
+   #endif
 };

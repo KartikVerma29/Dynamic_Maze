@@ -88,7 +88,7 @@ void GauntletMode::update(float deltaTime){
 
    for(auto& e:enemies){
       if(!e) continue;
-      e->update(*maze,deltaTime);
+      e->update(*maze,deltaTime, player->getPosition());
       e->updateVisual(deltaTime);
    }
    
@@ -130,7 +130,13 @@ void GauntletMode::render(IRenderer& renderer){
    renderer.drawPlayer(*player);
 
    for(auto& e:enemies){
-      if(e) renderer.drawEnemy(*e);
+      if(e){
+         renderer.drawEnemy(*e);
+         #ifndef NDEBUG
+         renderer.drawEnemyDebug(*e);
+         #endif
+      } 
+         
    }
 
    renderer.endWorld();

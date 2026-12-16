@@ -17,6 +17,5 @@ private:
    
    public:
    CollisionDetector(EventManager& eventManager, Player& player,const std::vector<std::unique_ptr<IEnemy>>& enemies);
-   void checkEnemyMovement(IEnemy* e);
    void checkCollisions();
 };

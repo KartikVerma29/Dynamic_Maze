@@ -30,7 +30,7 @@ Position Blocker::findCorridorTarget(Maze& maze)const{
    return best;
 }
 
-void Blocker::update(Maze& maze, float deltaTime){
+void Blocker::update(Maze& maze, float deltaTime, const Position&){
    if(!isMoving){
       idleTimer-=deltaTime;
       if(idleTimer<=0.0f){

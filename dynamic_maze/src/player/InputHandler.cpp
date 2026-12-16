@@ -14,3 +14,9 @@ std::optional<Direction> InputHandler::readKeyboard() {
     if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) return Direction(DirectionType::RIGHT);
     return std::nullopt;
 }
+#ifndef NDEBUG
+bool InputHandler::isToggleDebugPressed(){
+   if(IsKeyPressed(KEY_F3)) return true;
+   return false;
+}
+#endif

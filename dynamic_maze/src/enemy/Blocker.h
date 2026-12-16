@@ -15,6 +15,6 @@ public:
    
    Blocker(Position position, Direction direction) : IEnemy(position,direction,2.5f), idleTimer(3.0f), stepsRemaining(0){}
    EnemyType getType() const override{ return EnemyType::BLOCKER ;}
-   void update(Maze &maze, float deltaTime) override;
+   void update(Maze &maze, float deltaTime, const Position&) override;
    bool isDefeatable(const Direction &) const override {return isMoving;}
 };

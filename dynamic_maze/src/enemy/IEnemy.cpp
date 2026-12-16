@@ -77,3 +77,15 @@ bool IEnemy::tryStepNext(Maze &maze){
    stepTo(nextStep);
    return true;
 }
+
+#ifndef NDEBUG
+EnemyTelemetry IEnemy::getTelemetry() const{
+   EnemyTelemetry t;
+   Position prev = position;
+   for(int i=pathIndex; i<static_cast<int>(cachedPath.size()); ++i){
+      t.lines.push_back({prev, cachedPath[i],TelemetryRole::PATH});
+      prev=cachedPath[i];
+   }
+   return t;
+}
+#endif

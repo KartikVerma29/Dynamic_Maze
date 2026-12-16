@@ -1,10 +1,10 @@
 #include "EnemyFactory.h"
 
-std::unique_ptr<IEnemy> EnemyFactory::create(SpawnRequest request,const Player& playerPos){
+std::unique_ptr<IEnemy> EnemyFactory::create(SpawnRequest& request){
    std::unique_ptr<IEnemy> enemy;
    switch (request.type) {
       case EnemyType::CHASER:
-         enemy = std::make_unique<Chaser>(pathfinder, request.pos, request.dir, playerPos);
+         enemy = std::make_unique<Chaser>(pathfinder, request.pos, request.dir);
          break;
       case EnemyType::BLOCKER:
          enemy = std::make_unique<Blocker>(request.pos,request.dir);

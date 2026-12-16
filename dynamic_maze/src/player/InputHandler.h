@@ -9,7 +9,11 @@ class InputHandler{
 private:
    EventManager& eventManager;
    std::optional<Direction> readKeyboard();
-public:
+   public:
    InputHandler(EventManager& eventManager) : eventManager(eventManager){}
    void update();
+
+   #ifndef NDEBUG
+   bool isToggleDebugPressed();
+   #endif
 };

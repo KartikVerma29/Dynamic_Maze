@@ -2,9 +2,14 @@
 #include "IRenderer.h"
 #include "../events/events/WallTelegraphEvent.h"
 #include "../events/IEventListener.h"
+#include <map>
 #include <raylib.h>
 #include <raymath.h>
 #include "../core/Profiling.h"
+
+#ifndef NDEBUG
+#include "../enemy/EnemyTelemetry.h"
+#endif
 
 class RaylibRenderer:public IRenderer, public IEventListener<WallTelegraphEvent>
 {
@@ -25,7 +30,6 @@ private:
       float totalDelay, timeLeft;
    };
    std::vector<ActiveTelegraph> activeTelegraphs;
-
 public:
    RaylibRenderer(int width, int height, const char* title, int fps=60);
    void beginFrame() override;
@@ -50,5 +54,12 @@ public:
    void clearTelegraphs() override{ activeTelegraphs.clear();};
    void drawExit(const Position& exitPos) override;
    ~RaylibRenderer();
+
+   #ifndef NDEBUG
+   void drawEnemyDebug(IEnemy& e) override;
+   void toggleEnemyDebug() override;
+   bool showEnemyDebug=true;
+   #endif
+
 };
 
