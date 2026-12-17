@@ -50,7 +50,6 @@ void GauntletMode::cleanup(){
    eventManager.unsubscribe<WallStateChangedEvent>(*player);
    eventManager.unsubscribe<PlayerHitEvent>(*this);
 
-
    for(auto& e:enemies){
       if(e) eventManager.unsubscribe<WallStateChangedEvent>(*e);
    }
@@ -74,7 +73,6 @@ void GauntletMode::update(float deltaTime){
       invincibilityTime-=deltaTime;
    }
    player->updateVisual(deltaTime);
-
    elapsedTime+=deltaTime;
 
    for(int i=0; i<maxEnemies; i++){
@@ -122,9 +120,7 @@ void GauntletMode::update(float deltaTime){
 void GauntletMode::render(IRenderer& renderer){
    renderer.beginFrame();
    renderer.clearScreen();
-
    renderer.setMazeDimensions(maze->getRows(), maze->getCols());
-
    renderer.beginWorld();
    renderer.drawMaze(*maze);
    renderer.drawPlayer(*player);
@@ -138,9 +134,8 @@ void GauntletMode::render(IRenderer& renderer){
       } 
          
    }
-
+   
    renderer.endWorld();
-
    uiManager.drawTime(elapsedTime);
    uiManager.drawLives(lives);   
    uiManager.drawHUD(scorer.getScore());

@@ -30,7 +30,7 @@ public:
    EnemyType getType() const override{ return EnemyType::PATROL ;}
    void update(Maze &maze, float deltaTime, const Position& playerPos) override;
    void onCaughtPlayer() override;
-   bool isDefeatable(const Direction &direction) const override;
+   bool isDefeatable(const Direction &direction,const FloatPos& playerPos) const override;
    PatrolState getState() const{ return currState;}
    #ifndef NDEBUG
    EnemyTelemetry getTelemetry() const override;

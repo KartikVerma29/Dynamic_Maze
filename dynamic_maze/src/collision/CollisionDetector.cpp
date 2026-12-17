@@ -19,7 +19,7 @@ void CollisionDetector::checkCollisions(){
       if(!e || e->getIsDefeated()) continue;
       FloatPos ePos = e->getRenderPosition();
       if(caluFloatDistance(pPos, ePos) <COLLISION_THREHOLD){
-         if(e->isDefeatable(player.getDirection())){
+         if(e->isDefeatable(player.getDirection(), pPos)){
             e->setDefeated();
             eventManager.publish<EnemyDefeatedEvent>({e.get(),e->getPosition()});
          }else{

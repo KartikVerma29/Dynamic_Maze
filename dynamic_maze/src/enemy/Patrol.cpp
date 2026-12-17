@@ -2,14 +2,16 @@
 #include "IEnemy.h"
 #include "pathfinding/IPathfinder.h"
 #include "LineOfSight.h"
-#include <csignal>
-#include <unordered_map>
 
 Patrol::Patrol(std::vector<Position> route,IPathfinder& finder ,Position position, Direction direction):
    IEnemy(position, direction,2.0f), pathfinder(route,finder), astar(finder){}
 
-bool Patrol::isDefeatable(const Direction& direction)const{
-   return this->direction == direction && currState != PatrolState::CHASING;
+bool Patrol::isDefeatable(const Direction& playerDir, const FloatPos& playerPos)const{
+   if(!(this->direction==playerDir)) return false;
+   FloatPos ePos = getRenderPosition();
+   Position fwd = this->direction.toVector();
+   float dot = fwd.getX()*(ePos.x-playerPos.x) + fwd.getY()*(ePos.y-playerPos.y);
+   return dot>0.0f;
 }
 
 void Patrol::transitionTo(PatrolState state){
@@ -109,18 +111,6 @@ moveTimer += deltaTime;
             break;
          }
       }
-      #ifndef NDEBUG
-      static std::unordered_map<const Patrol*, std::pair<Position, int>> stallTracker;
-      auto& [prevPos, stallCount] = stallTracker[this];
-      if (prevPos == position) {
-         if (++stallCount >= 3) {
-            std::raise(SIGTRAP); // GDB breaks here; inspect *this
-         }
-      } else {
-         prevPos = position;
-         stallCount = 0;
-      }
-#endif
    }
 }
 

@@ -30,7 +30,7 @@ public:
       position(position), direction(direction){}
    
    virtual void update(Maze& maze, float deltaTime, const Position& playerPos) = 0;
-   virtual bool isDefeatable(const Direction& direction) const = 0;
+   virtual bool isDefeatable(const Direction& direction, const FloatPos& playerPos) const = 0;
 
    void onEvent(const WallStateChangedEvent &event) override;
    virtual EnemyType getType()const =0;

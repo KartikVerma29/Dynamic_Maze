@@ -28,7 +28,7 @@ public:
    
    void update(Maze &maze, float deltaTime, const Position& playerPos) override;
    EnemyType getType() const override{ return EnemyType::CHASER ;}
-   bool isDefeatable(const Direction&) const override{
+   bool isDefeatable(const Direction&,const FloatPos&) const override{
       return false;
    };
    #ifndef NDEBUG

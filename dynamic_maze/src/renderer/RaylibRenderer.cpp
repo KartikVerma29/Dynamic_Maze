@@ -17,10 +17,8 @@
 #endif
 
 RaylibRenderer::RaylibRenderer(int width, int height, const char* title, int fps):
-   width(width), height(height){
-      InitWindow(width,height,title);
-      if(fps>0) SetTargetFPS(fps);
-    
+    width(width), height(height){InitWindow(width,height,title);
+    if(fps>0) SetTargetFPS(fps);
 }
 
 RaylibRenderer::~RaylibRenderer() {
@@ -48,7 +46,6 @@ void RaylibRenderer::beginWorld(){
     }
     BeginTextureMode(gameTexture);
     ClearBackground(BLACK);
-
 }
 
 void RaylibRenderer::endWorld(){
@@ -57,7 +54,6 @@ void RaylibRenderer::endWorld(){
 
     float offsetX = (width-(gameTexture.texture.width))/2.0f;
     float offsetY = (height-(gameTexture.texture.height))/2.0f;
-
     Rectangle source = {0.0f,0.0f, (float)gameTexture.texture.width, (float)-gameTexture.texture.height};
     Rectangle dest = {offsetX,offsetY, (float)(gameTexture.texture.width), (float)(gameTexture.texture.height)};
     Vector2 origin = {0.0f,0.0f};
@@ -72,14 +68,10 @@ void RaylibRenderer::drawCell(Cell& cell){
    int th = WALL_THICKNESS;
 
    Wall* right = cell.getWall(DirectionType::RIGHT);
-   if(right && !right->getIsOpen()){
-        DrawRectangle(px+cellSize-th, py-th, th, cellSize+th, WHITE);
-   }
+   if(right && !right->getIsOpen()){DrawRectangle(px+cellSize-th, py-th, th, cellSize+th, WHITE);}
 
    Wall* down = cell.getWall(DirectionType::DOWN);
-   if(down && !down->getIsOpen()){
-        DrawRectangle(px-th, py+cellSize-th, cellSize+th, th, WHITE);
-   }
+   if(down && !down->getIsOpen()){DrawRectangle(px-th, py+cellSize-th, cellSize+th, th, WHITE);}
 
 }
 
@@ -87,7 +79,6 @@ void RaylibRenderer::drawMaze(Maze& maze){
     PROFILE_SCOPE;
    mazeCols = maze.getCols();
    mazeRows = maze.getRows();
-
    int texWidth = mazeCols*cellSize;
    int texHeight = mazeRows*cellSize;
 
@@ -131,11 +122,8 @@ void RaylibRenderer::drawEnemy(IEnemy& ienemy){
 
    float enemySize = cellSize/2.0f-0.2f-WALL_THICKNESS*2.0f;
    FloatPos enemyPos =ienemy.getRenderPosition();
-
    float px = enemyPos.y* cellSize + cellSize * 0.5f;  // col → x
    float py = enemyPos.x* cellSize + cellSize * 0.5f;  // row → y
-   
-
    Vector2 center = {px,py};
    DrawCircleV(center, enemySize, colr);
 
@@ -187,20 +175,15 @@ void RaylibRenderer::drawFog(){
     if(fogTexture.id==0) return;
 
     BeginBlendMode(BLEND_ALPHA);
-    DrawTexturePro(
-        fogTexture.texture,
+    DrawTexturePro(fogTexture.texture,
         {0,0,(float)fogTexture.texture.width, (float)-fogTexture.texture.height},
-        {0,0,(float)mazeCols*cellSize, (float)mazeRows*cellSize},
-        {0,0} ,0.0f, WHITE
-    );
+        {0,0,(float)mazeCols*cellSize, (float)mazeRows*cellSize},{0,0} ,0.0f, WHITE);
     EndBlendMode();
 }
 
 void RaylibRenderer::onEvent(const WallTelegraphEvent &event){
-    activeTelegraphs.push_back({
-        event.r1, event.c1, event.r2, event.c2,
-        event.willOpen, event.delay, event.delay
-    });
+    activeTelegraphs.push_back({event.r1, event.c1, event.r2, event.c2,
+        event.willOpen, event.delay, event.delay});
 }
 
 void RaylibRenderer::update(float deltaTime){
@@ -242,7 +225,6 @@ void RaylibRenderer::drawTelegraphs() {
             unsigned char alpha = (unsigned char)(255.0f * progress);
             telegraphColor = { 255, 100, 100, alpha };
         }
-
         DrawLineEx(start, end, thickness, telegraphColor);
     }
 }
@@ -256,12 +238,8 @@ void RaylibRenderer::drawExit(const Position& exitPos){
     unsigned char alpha = (unsigned char)(100+155*pulse);
     Color color = {50,255,50, alpha};
 
-    Rectangle rect={
-        px+WALL_THICKNESS+2.0f,
-        py+WALL_THICKNESS+2.0f,
-        (float)cellSize-WALL_THICKNESS*2-4.0f,
-        (float)cellSize-WALL_THICKNESS*2-4.0f
-    };
+    Rectangle rect={px+WALL_THICKNESS+2.0f,py+WALL_THICKNESS+2.0f,
+        (float)cellSize-WALL_THICKNESS*2-4.0f,(float)cellSize-WALL_THICKNESS*2-4.0f};
     DrawRectangleRounded(rect, 0.3f, 4, color);
 }
 
@@ -299,6 +277,5 @@ void RaylibRenderer::drawEnemyDebug(IEnemy &e){
         DrawText(t.tag,tx,ty,12,roleToColor[t.stateRole]);
     }
 }
-
 void RaylibRenderer::toggleEnemyDebug(){showEnemyDebug=!showEnemyDebug;}
 #endif

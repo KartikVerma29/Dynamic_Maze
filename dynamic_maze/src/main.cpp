@@ -7,7 +7,7 @@ int main(){
    EventManager eventManager;
 
    std::cout<<"2. Creating Renderer\n"<<std::flush;
-   RaylibRenderer renderer(1280,720, "Dynamic Maze",60);
+   RaylibRenderer renderer(1280,720, "Dynamic Maze",144);
    eventManager.subscribe<WallTelegraphEvent>(renderer);
 
    std::cout<<"3. Creating UIManager\n"<<std::flush;
